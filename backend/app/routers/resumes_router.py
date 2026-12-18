@@ -100,3 +100,126 @@ def delete_resume(
     db.delete(resume)
     db.commit()
     return None
+
+
+@router.post("/{resume_id}/ats-check")
+def ats_keyword_check(
+    resume_id: int,
+    job_description: str = Form(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    resume = (
+        db.query(Resume)
+        .filter(Resume.id == resume_id, Resume.user_id == current_user.id)
+        .first()
+    )
+    if not resume:
+        raise HTTPException(status_code=404, detail="Resume not found")
+
+    resume_skills = {s.lower() for s in extract_skills(resume.raw_text)}
+    jd_skills = {s.lower() for s in extract_skills(job_description)}
+    matched = sorted(resume_skills & jd_skills)
+    missing = sorted(jd_skills - resume_skills)
+    coverage = round((len(matched) / len(jd_skills)) * 100, 1) if jd_skills else 100.0
+    word_count = len(resume.raw_text.split())
+
+    return {
+        "resume_id": resume.id,
+        "ats_score": coverage,
+        "matched_keywords": matched,
+        "missing_keywords": missing,
+        "word_count": word_count,
+        "recommendations": [
+            f"Add missing keywords where truthful: {', '.join(missing[:6])}" if missing else "Strong keyword coverage.",
+            "Keep resume length between 400 and 900 words for optimal ATS parsing." if word_count < 300 or word_count > 1000 else "Word count is within optimal ATS range.",
+        ],
+    }
+
+
+@router.post("/{resume_id}/tailor")
+def tailor_resume(
+    resume_id: int,
+    job_title: str = Form(...),
+    company: str = Form(...),
+    job_description: str = Form(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    resume = (
+        db.query(Resume)
+        .filter(Resume.id == resume_id, Resume.user_id == current_user.id)
+        .first()
+    )
+    if not resume:
+        raise HTTPException(status_code=404, detail="Resume not found")
+
+    resume_skills = {s.lower() for s in extract_skills(resume.raw_text)}
+    jd_skills = {s.lower() for s in extract_skills(job_description)}
+    missing = sorted(jd_skills - resume_skills)
+    matched = sorted(resume_skills & jd_skills)
+
+    return {
+        "resume_id": resume.id,
+        "target_role": f"{job_title} at {company}",
+        "priority_skills_to_highlight": matched[:8],
+        "skills_to_add_if_applicable": missing[:8],
+        "suggested_summary": (
+            f"Results-driven candidate targeting {job_title} at {company}, bringing hands-on experience in "
+            f"{', '.join(matched[:5]) or 'software engineering and problem solving'}."
+        ),
+    }
+
+
+@router.post("/{resume_id}/cover-letter")
+def generate_cover_letter(
+    resume_id: int,
+    job_title: str = Form(...),
+    company: str = Form(...),
+    job_description: str = Form(""),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    resume = (
+        db.query(Resume)
+        .filter(Resume.id == resume_id, Resume.user_id == current_user.id)
+        .first()
+    )
+    if not resume:
+        raise HTTPException(status_code=404, detail="Resume not found")
+
+    skills = extract_skills(resume.raw_text)[:6]
+    skill_phrase = ", ".join(skills) if skills else "full-stack development and analytical problem solving"
+    letter = (
+        f"Dear {company} Hiring Team,\n\n"
+        f"I am excited to apply for the {job_title} role at {company}. "
+        f"My background includes hands-on experience with {skill_phrase}, which aligns closely with your team's needs.\n\n"
+        f"I would welcome the opportunity to discuss how my skills and project experience can contribute to {company}.\n\n"
+        f"Sincerely,\n{current_user.full_name}"
+    )
+    return {"resume_id": resume.id, "company": company, "job_title": job_title, "cover_letter": letter}
+
+
+@router.get("/{resume_id}/export")
+def export_resume(
+    resume_id: int,
+    format: str = "txt",
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    from fastapi.responses import PlainTextResponse
+
+    resume = (
+        db.query(Resume)
+        .filter(Resume.id == resume_id, Resume.user_id == current_user.id)
+        .first()
+    )
+    if not resume:
+        raise HTTPException(status_code=404, detail="Resume not found")
+
+    ext = "md" if format.lower() == "md" else "txt"
+    filename = f"{resume.title.replace(' ', '_')}.{ext}"
+    return PlainTextResponse(
+        content=resume.raw_text,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )

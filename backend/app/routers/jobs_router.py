@@ -11,6 +11,28 @@ from app.schemas import ApplicationEventOut, JobCreate, JobOut, JobUpdate, Pagin
 router = APIRouter(prefix="/api/jobs", tags=["jobs"])
 
 
+@router.post("/check-duplicate")
+def check_duplicate_job(
+    company: str = Query(...),
+    role: str = Query(...),
+    job_url: Optional[str] = Query(None),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    q = db.query(JobApplication).filter(JobApplication.user_id == current_user.id)
+    matches = q.filter(
+        JobApplication.company.ilike(company.strip()),
+        JobApplication.role.ilike(role.strip()),
+    ).all()
+    url_match = None
+    if job_url and job_url.strip():
+        url_match = q.filter(JobApplication.job_url == job_url.strip()).first()
+    return {
+        "is_duplicate": bool(matches or url_match),
+        "matching_ids": list({m.id for m in matches} | ({url_match.id} if url_match else set())),
+    }
+
+
 @router.get("", response_model=PaginatedJobsOut)
 def list_jobs(
     status_filter: Optional[str] = Query(None, alias="status"),

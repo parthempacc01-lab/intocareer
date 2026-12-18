@@ -65,3 +65,40 @@ def run_match(
     db.commit()
     db.refresh(record)
     return record
+
+
+@router.post("/compare")
+def compare_jobs(
+    resume_id: int,
+    job_ids: List[int],
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    resume = (
+        db.query(Resume)
+        .filter(Resume.id == resume_id, Resume.user_id == current_user.id)
+        .first()
+    )
+    if not resume:
+        raise HTTPException(status_code=404, detail="Resume not found")
+
+    jobs = (
+        db.query(JobApplication)
+        .filter(JobApplication.user_id == current_user.id, JobApplication.id.in_(job_ids))
+        .all()
+    )
+    comparisons = []
+    for job in jobs:
+        jd = job.notes or f"{job.role} at {job.company}"
+        res = analyze_match(resume.raw_text, jd)
+        comparisons.append({
+            "job_id": job.id,
+            "company": job.company,
+            "role": job.role,
+            "overall_score": res.get("overall_score", 0),
+            "matched_skills": res.get("matched_skills", []),
+            "missing_skills": res.get("missing_skills", []),
+            "explanation": f"Matched {len(res.get('matched_skills', []))} skills; missing {len(res.get('missing_skills', []))} skills.",
+        })
+    comparisons.sort(key=lambda x: x["overall_score"], reverse=True)
+    return {"resume_id": resume.id, "comparisons": comparisons}

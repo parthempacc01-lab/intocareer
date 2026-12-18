@@ -14,10 +14,56 @@ router = APIRouter(prefix="/api/discover", tags=["Job Discovery"])
 @router.get("/search")
 def search_jobs(
     q: str = Query("", description="Search query"),
+    location: str = Query("", description="Location filter"),
     limit: int = Query(10, ge=1, le=25),
     user: User = Depends(get_current_user),
 ):
-    return search_public_jobs(query=q, limit=limit)
+    results = search_public_jobs(query=q, limit=limit)
+    if location.strip():
+        loc = location.strip().lower()
+        results = [
+            r for r in results
+            if loc in str(r.get("location", "")).lower() or loc in str(r.get("work_mode", "")).lower()
+        ]
+    return results
+
+
+@router.post("/import-link")
+def import_job_link(
+    url: str = Query(..., description="Job posting URL to import"),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    normalized_url = url.strip()
+    if not normalized_url.startswith(("http://", "https://")):
+        raise HTTPException(status_code=400, detail="URL must start with http:// or https://")
+
+    existing_posting = (
+        db.query(JobPosting)
+        .filter(JobPosting.user_id == user.id, JobPosting.source_url == normalized_url)
+        .first()
+    )
+    existing_app = (
+        db.query(JobApplication)
+        .filter(JobApplication.user_id == user.id, JobApplication.job_url == normalized_url)
+        .first()
+    )
+    from urllib.parse import urlparse
+
+    parsed = urlparse(normalized_url)
+    domain = parsed.netloc.replace("www.", "")
+    slug_parts = [p for p in parsed.path.split("/") if p]
+    inferred_title = slug_parts[-1].replace("-", " ").title() if slug_parts else "Imported Role"
+    inferred_company = domain.split(".")[0].title() if domain else "Unknown Company"
+
+    return {
+        "source_url": normalized_url,
+        "inferred_company": inferred_company,
+        "inferred_title": inferred_title,
+        "is_duplicate": bool(existing_posting or existing_app),
+        "duplicate_posting_id": existing_posting.id if existing_posting else None,
+        "duplicate_application_id": existing_app.id if existing_app else None,
+    }
 
 
 @router.get("/postings", response_model=List[JobPostingOut])
