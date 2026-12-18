@@ -15,8 +15,9 @@ export async function apiFetch<T>(
   if (!(options.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
   }
-  if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
+  const accessToken = token ?? getAccessToken();
+  if (accessToken) {
+    headers.set("Authorization", `Bearer ${accessToken}`);
   }
 
   const res = await fetch(`${API_BASE}${path}`, { ...options, headers });

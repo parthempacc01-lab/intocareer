@@ -16,7 +16,8 @@ interface ReminderItem {
 export default function CalendarPage() {
   const [reminders, setReminders] = useState<ReminderItem[]>([]);
   const [title, setTitle] = useState("");
-  const [dueAt, setDueAt] = useState("");
+  const [dueDate, setDueDate] = useState("");
+  const [dueTime, setDueTime] = useState("09:00");
   const [reminderType, setReminderType] = useState("deadline");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -40,18 +41,19 @@ export default function CalendarPage() {
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim() || !dueAt) return;
+    if (!title.trim() || !dueDate || !dueTime) return;
     try {
       await apiFetch("/api/reminders", {
         method: "POST",
         body: JSON.stringify({
           title: title.trim(),
-          due_at: new Date(dueAt).toISOString(),
+          due_at: new Date(`${dueDate}T${dueTime}`).toISOString(),
           reminder_type: reminderType,
         }),
       });
       setTitle("");
-      setDueAt("");
+      setDueDate("");
+      setDueTime("09:00");
       await loadReminders();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create reminder");
@@ -78,7 +80,7 @@ export default function CalendarPage() {
       <div className="space-y-6">
         <form
           onSubmit={handleCreate}
-          className="grid grid-cols-1 md:grid-cols-4 gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4"
+          className="grid grid-cols-1 md:grid-cols-5 gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4"
         >
           <input
             type="text"
@@ -89,9 +91,18 @@ export default function CalendarPage() {
             required
           />
           <input
-            type="datetime-local"
-            value={dueAt}
-            onChange={(e) => setDueAt(e.target.value)}
+            type="date"
+            aria-label="Reminder date"
+            value={dueDate}
+            onChange={(e) => setDueDate(e.target.value)}
+            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+            required
+          />
+          <input
+            type="time"
+            aria-label="Reminder time"
+            value={dueTime}
+            onChange={(e) => setDueTime(e.target.value)}
             className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
             required
           />

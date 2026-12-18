@@ -4,7 +4,7 @@ import sqlalchemy as sa
 
 
 revision = "0008_phase_two_placement_readiness"
-down_revision = "0007_phase_one_career_tools"
+down_revision = "0007_phase_one"
 branch_labels = None
 depends_on = None
 
