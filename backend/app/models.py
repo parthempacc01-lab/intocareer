@@ -451,3 +451,92 @@ class AgentExecutionLog(Base):
     step_order = Column(Integer, nullable=False)
     output_summary = Column(Text, nullable=False)
     created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class EligibilityProfile(Base):
+    __tablename__ = "eligibility_profiles"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+    graduation_year = Column(Integer, nullable=True)
+    degree = Column(String(120), default="")
+    branch = Column(String(120), default="")
+    cgpa_or_percentage = Column(Float, nullable=True)
+    active_backlogs = Column(Integer, default=0)
+    preferred_locations = Column(JSON, default=list)
+    work_modes = Column(JSON, default=list)
+    experience_years = Column(Float, default=0.0)
+    updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class SkillGapRecommendation(Base):
+    __tablename__ = "skill_gap_recommendations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    skill = Column(String(120), nullable=False)
+    priority = Column(String(32), default="high")  # high | medium | low
+    learning_topic = Column(String(255), default="")
+    project_suggestion = Column(Text, default="")
+    next_step = Column(Text, default="")
+    status = Column(String(32), default="planned")  # planned | completed
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class PlacementPrepItem(Base):
+    __tablename__ = "placement_prep_items"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    category = Column(String(64), nullable=False)  # DSA | Core CS | Aptitude | Communication | Projects
+    title = Column(String(255), nullable=False)
+    progress_percent = Column(Integer, default=0)
+    notes = Column(Text, default="")
+    target_date = Column(DateTime(timezone=True), nullable=True)
+    is_completed = Column(Boolean, default=False)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class CompanyPrepPlan(Base):
+    __tablename__ = "company_prep_plans"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    company_name = Column(String(255), nullable=False)
+    target_role = Column(String(255), nullable=False)
+    topics = Column(JSON, default=list)
+    practice_questions = Column(JSON, default=list)
+    milestones = Column(JSON, default=list)
+    notes = Column(Text, default="")
+    useful_links = Column(JSON, default=list)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class ApplicationChecklistItem(Base):
+    __tablename__ = "application_checklist_items"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    job_id = Column(Integer, ForeignKey("job_applications.id", ondelete="CASCADE"), nullable=True, index=True)
+    category = Column(String(64), default="custom")  # resume | cover_letter | transcript | portfolio | documents | custom
+    label = Column(String(255), nullable=False)
+    is_checked = Column(Boolean, default=False)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class OfferComparison(Base):
+    __tablename__ = "offer_comparisons"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    company = Column(String(255), nullable=False)
+    role = Column(String(255), nullable=False)
+    salary_or_stipend = Column(String(128), default="")
+    location = Column(String(255), default="")
+    work_mode = Column(String(64), default="hybrid")
+    duration = Column(String(128), default="")
+    responsibilities = Column(Text, default="")
+    benefits = Column(Text, default="")
+    notes = Column(Text, default="")
+    decision_status = Column(String(64), default="considering")  # considering | accepted | declined
+    created_at = Column(DateTime(timezone=True), default=utcnow)

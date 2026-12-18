@@ -10,6 +10,7 @@ import {
   MessageSquareCode,
   BarChart3,
   CalendarDays,
+  CheckCircle2,
   Settings,
   Bell,
   Plus,
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { href: "/matcher", label: "AI Resume Matcher", icon: Sparkles },
   { href: "/interviews", label: "Interview Prep", icon: MessageSquareCode },
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
+  { href: "/readiness", label: "Readiness", icon: CheckCircle2 },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/settings", label: "Settings", icon: Settings },
 ];

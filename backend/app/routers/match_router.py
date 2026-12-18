@@ -101,4 +101,8 @@ def compare_jobs(
             "explanation": f"Matched {len(res.get('matched_skills', []))} skills; missing {len(res.get('missing_skills', []))} skills.",
         })
     comparisons.sort(key=lambda x: x["overall_score"], reverse=True)
-    return {"resume_id": resume.id, "comparisons": comparisons}
+    return {
+        "resume_id": resume.id,
+        "disclaimer": "This score is an estimate based on the information provided. It is not an employer decision and does not guarantee an interview or offer.",
+        "comparisons": comparisons,
+    }
