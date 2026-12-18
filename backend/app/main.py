@@ -17,6 +17,7 @@ from app.routers import (
     jobs_router,
     match_router,
     notifications_router,
+    phase3_router,
     profile_router,
     readiness_router,
     reminders_router,
@@ -68,6 +69,7 @@ app.include_router(discovery_router.router)
 app.include_router(intelligence_router.router)
 app.include_router(coach_router.router)
 app.include_router(readiness_router.router)
+app.include_router(phase3_router.router)
 
 
 @app.get("/health")

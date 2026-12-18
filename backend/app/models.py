@@ -540,3 +540,35 @@ class OfferComparison(Base):
     notes = Column(Text, default="")
     decision_status = Column(String(64), default="considering")  # considering | accepted | declined
     created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class SavedSearch(Base):
+    __tablename__ = "saved_searches"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    name = Column(String(120), nullable=False)
+    role = Column(String(255), default="")
+    location = Column(String(255), default="")
+    skills = Column(JSON, default=list)
+    work_mode = Column(String(64), default="")
+    employment_type = Column(String(64), default="")
+    email_alerts_enabled = Column(Boolean, default=False)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class CompanyResearch(Base):
+    __tablename__ = "company_research"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    company_name = Column(String(255), nullable=False)
+    website = Column(String(512), default="")
+    industry = Column(String(120), default="")
+    location = Column(String(255), default="")
+    hiring_notes = Column(Text, default="")
+    recruiter_notes = Column(Text, default="")
+    interview_experience_notes = Column(Text, default="")
+    prep_resources = Column(JSON, default=list)
+    useful_links = Column(JSON, default=list)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
