@@ -15,7 +15,7 @@ def _auth_headers(email: str):
 
 
 def test_career_goals_crud_and_profile_comparison():
-    h1 = _auth_headers("g1@applyos.dev")
+    h1 = _auth_headers("g1@intocareer.dev")
 
     # Add a skill to profile
     sk = client.post("/api/profile/skills", json={"skill_name": "Python", "category": "language"}, headers=h1)

@@ -6,7 +6,7 @@ from app.main import app
 client = TestClient(app)
 
 
-def _signup_and_headers(email="student@applyos.dev"):
+def _signup_and_headers(email="student@intocareer.dev"):
     res = client.post(
         "/api/auth/signup",
         json={"email": email, "full_name": "Alex Chen", "password": "password123"},
@@ -44,7 +44,7 @@ def test_auth_and_job_kanban_crud():
 
 
 def test_resume_upload_matching_interview_and_analytics():
-    headers = _signup_and_headers("ml@applyos.dev")
+    headers = _signup_and_headers("ml@intocareer.dev")
 
     # Upload TXT resume
     resume_text = (

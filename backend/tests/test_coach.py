@@ -15,7 +15,7 @@ def _auth_headers(email: str):
 
 
 def test_coach_ask_grounded_and_uncertainty():
-    h1 = _auth_headers("coach1@applyos.dev")
+    h1 = _auth_headers("coach1@intocareer.dev")
     client.post("/api/profile/skills", json={"skill_name": "python", "category": "language"}, headers=h1)
     client.post(
         "/api/goals",

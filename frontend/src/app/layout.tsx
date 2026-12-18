@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ApplyOS — Intelligent Job & Internship Management",
+  title: "IntoCareer — Intelligent Job & Internship Management",
   description: "Track applications, match resumes with AI, and prepare for interviews.",
 };
 

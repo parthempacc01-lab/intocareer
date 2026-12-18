@@ -2,9 +2,9 @@ services:
   postgres:
     image: pgvector/pgvector:pg16
     environment:
-      POSTGRES_USER: applyos
-      POSTGRES_PASSWORD: applyos_password
-      POSTGRES_DB: applyos
+      POSTGRES_USER: intocareer
+      POSTGRES_PASSWORD: intocareer_password
+      POSTGRES_DB: intocareer
     ports:
       - "5432:5432"
     volumes:
@@ -20,7 +20,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: postgresql+psycopg2://applyos:applyos_password@postgres:5432/applyos
+      DATABASE_URL: postgresql+psycopg2://intocareer:intocareer_password@postgres:5432/intocareer
       REDIS_URL: redis://redis:6379/0
     depends_on:
       - postgres
@@ -30,7 +30,7 @@ services:
     build: ./backend
     command: celery -A app.celery_worker.celery_app worker --loglevel=info
     environment:
-      DATABASE_URL: postgresql+psycopg2://applyos:applyos_password@postgres:5432/applyos
+      DATABASE_URL: postgresql+psycopg2://intocareer:intocareer_password@postgres:5432/intocareer
       REDIS_URL: redis://redis:6379/0
     depends_on:
       - postgres
@@ -40,7 +40,7 @@ services:
     build: ./backend
     command: celery -A app.celery_worker.celery_app beat --loglevel=info
     environment:
-      DATABASE_URL: postgresql+psycopg2://applyos:applyos_password@postgres:5432/applyos
+      DATABASE_URL: postgresql+psycopg2://intocareer:intocareer_password@postgres:5432/intocareer
       REDIS_URL: redis://redis:6379/0
     depends_on:
       - postgres

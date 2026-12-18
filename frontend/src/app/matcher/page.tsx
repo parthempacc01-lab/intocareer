@@ -16,7 +16,7 @@ export default function MatcherPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const token = localStorage.getItem("applyos_token") || "";
+    const token = localStorage.getItem("intocareer_token") || "";
     apiFetch<Resume[]>("/api/resumes", {}, token).then((list) => {
       setResumes(list);
       if (list.length > 0) setSelectedResumeId(list[0].id);
@@ -27,7 +27,7 @@ export default function MatcherPage() {
     e.preventDefault();
     if (!file) return;
     setError("");
-    const token = localStorage.getItem("applyos_token") || "";
+    const token = localStorage.getItem("intocareer_token") || "";
     const form = new FormData();
     form.append("title", title);
     form.append("file", file);
@@ -47,7 +47,7 @@ export default function MatcherPage() {
     setLoading(true);
     setError("");
     try {
-      const token = localStorage.getItem("applyos_token") || "";
+      const token = localStorage.getItem("intocareer_token") || "";
       const res = await apiFetch<MatchResult>(
         "/api/match",
         { method: "POST", body: JSON.stringify({ resume_id: Number(selectedResumeId), job_description: jd }) },

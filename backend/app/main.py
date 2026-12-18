@@ -23,7 +23,7 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title=settings.APP_NAME,
-    description="ApplyOS — Intelligent Job & Internship Management Platform",
+    description="IntoCareer — Intelligent Job & Internship Management Platform",
     version="1.0.0",
 )
 

@@ -9,7 +9,7 @@ export default function AnalyticsPage() {
   const [data, setData] = useState<AnalyticsDashboard | null>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem("applyos_token") || "";
+    const token = localStorage.getItem("intocareer_token") || "";
     apiFetch<AnalyticsDashboard>("/api/analytics/dashboard?days=90", {}, token).then(setData);
   }, []);
 

@@ -5,7 +5,7 @@ from celery import Celery
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 
 celery_app = Celery(
-    "applyos",
+    "intocareer",
     broker=REDIS_URL,
     backend=REDIS_URL,
 )
@@ -18,20 +18,20 @@ celery_app.conf.update(
     enable_utc=True,
     beat_schedule={
         "dispatch-due-reminders-every-minute": {
-            "task": "applyos.dispatch_due_reminders",
+            "task": "intocareer.dispatch_due_reminders",
             "schedule": 60.0,
         }
     },
 )
 
 
-@celery_app.task(name="applyos.process_resume_match")
+@celery_app.task(name="intocareer.process_resume_match")
 def process_resume_match_task(resume_text: str, job_description: str) -> dict:
     from app.services.nlp_engine import analyze_match
     return analyze_match(resume_text, job_description)
 
 
-@celery_app.task(name="applyos.dispatch_due_reminders")
+@celery_app.task(name="intocareer.dispatch_due_reminders")
 def dispatch_due_reminders_task() -> int:
     from app.database import SessionLocal
     from app.models import Notification, Reminder

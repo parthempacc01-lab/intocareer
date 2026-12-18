@@ -1,6 +1,6 @@
-# ApplyOS
+# IntoCareer
 
-ApplyOS is a full-stack workspace for organizing a job or internship search. It brings application tracking, resume management, profile and career-goal planning, job discovery, match analysis, interview preparation, reminders, and analytics into one place.
+IntoCareer is a full-stack workspace for organizing a job or internship search. It brings application tracking, resume management, profile and career-goal planning, job discovery, match analysis, interview preparation, reminders, and analytics into one place.
 
 ## What it includes
 
@@ -69,7 +69,7 @@ Open <http://localhost:3000> in your browser.
 
 ## Configuration
 
-The backend uses sensible local defaults: a SQLite database in `backend/applyos.db` and a development JWT secret. For any shared or production environment, set these environment variables (or place them in `backend/.env`):
+The backend uses sensible local defaults: a SQLite database in `backend/intocareer.db` and a development JWT secret. For any shared or production environment, set these environment variables (or place them in `backend/.env`):
 
 ```env
 DATABASE_URL=postgresql+psycopg2://USER:PASSWORD@HOST:5432/DATABASE

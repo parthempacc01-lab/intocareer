@@ -15,7 +15,7 @@ export default function InterviewsPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      const token = localStorage.getItem("applyos_token") || "";
+      const token = localStorage.getItem("intocareer_token") || "";
       const s = await apiFetch<InterviewSession>(
         "/api/interviews/generate",
         { method: "POST", body: JSON.stringify({ job_description: jd }) },
@@ -29,7 +29,7 @@ export default function InterviewsPage() {
 
   async function handleEvaluate(questionId: string) {
     if (!session || !answers[questionId]) return;
-    const token = localStorage.getItem("applyos_token") || "";
+    const token = localStorage.getItem("intocareer_token") || "";
     const updated = await apiFetch<InterviewSession>(
       "/api/interviews/evaluate",
       { method: "POST", body: JSON.stringify({ session_id: session.id, question_id: questionId, answer: answers[questionId] }) },

@@ -15,7 +15,7 @@ def _auth_headers(email: str):
 
 
 def test_profile_resume_sync_and_confirmed_field_protection():
-    h1 = _auth_headers("p1@applyos.dev")
+    h1 = _auth_headers("p1@intocareer.dev")
 
     resume_text = (
         "Summary\n"
@@ -24,7 +24,7 @@ def test_profile_resume_sync_and_confirmed_field_protection():
         "Backend Intern at Acme Corp\n"
         "- Built REST APIs with FastAPI and PostgreSQL\n"
         "Projects\n"
-        "ApplyOS: Career platform with Python, Docker, and Redis\n"
+        "IntoCareer: Career platform with Python, Docker, and Redis\n"
         "Education\n"
         "State University - B.S. Computer Science\n"
     )

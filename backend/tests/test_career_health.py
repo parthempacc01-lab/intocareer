@@ -15,7 +15,7 @@ def _auth_headers(email: str):
 
 
 def test_career_health_observable_indicators():
-    h1 = _auth_headers("ch1@applyos.dev")
+    h1 = _auth_headers("ch1@intocareer.dev")
     client.post("/api/profile/skills", json={"skill_name": "python", "category": "language"}, headers=h1)
     client.post(
         "/api/goals",

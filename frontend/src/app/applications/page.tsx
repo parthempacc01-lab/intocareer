@@ -136,7 +136,7 @@ export default function ApplicationsPage() {
   );
 
   const fetchJobs = useCallback(async () => {
-    const token = localStorage.getItem("applyos_token") || "";
+    const token = localStorage.getItem("intocareer_token") || "";
     const params = new URLSearchParams({ sort_by: sortBy, page_size: "100" });
     if (search.trim()) params.set("search", search.trim());
     const res = await apiFetch<PaginatedJobs>(`/api/jobs?${params.toString()}`, {}, token);
@@ -151,7 +151,7 @@ export default function ApplicationsPage() {
     const prev = jobs;
     setJobs((curr) => curr.map((j) => (j.id === id ? { ...j, status: newStatus } : j)));
     try {
-      const token = localStorage.getItem("applyos_token") || "";
+      const token = localStorage.getItem("intocareer_token") || "";
       await apiFetch(`/api/jobs/${id}`, { method: "PATCH", body: JSON.stringify({ status: newStatus }) }, token);
     } catch {
       setJobs(prev);
@@ -170,7 +170,7 @@ export default function ApplicationsPage() {
   }
 
   async function handleSaveJob(data: Partial<Job>) {
-    const token = localStorage.getItem("applyos_token") || "";
+    const token = localStorage.getItem("intocareer_token") || "";
     if (editingJob) {
       await apiFetch(`/api/jobs/${editingJob.id}`, { method: "PATCH", body: JSON.stringify(data) }, token);
     } else {
@@ -182,7 +182,7 @@ export default function ApplicationsPage() {
 
   async function handleDeleteJob(id: number) {
     if (!confirm("Delete this application?")) return;
-    const token = localStorage.getItem("applyos_token") || "";
+    const token = localStorage.getItem("intocareer_token") || "";
     await apiFetch(`/api/jobs/${id}`, { method: "DELETE" }, token);
     setSelectedJob(null);
     await fetchJobs();

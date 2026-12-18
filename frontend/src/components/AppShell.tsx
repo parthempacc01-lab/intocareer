@@ -52,7 +52,7 @@ export function AppShell({
   const [showNotifs, setShowNotifs] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem("applyos_token");
+    const token = localStorage.getItem("intocareer_token");
     if (!token) {
       router.push("/");
       return;
@@ -64,13 +64,13 @@ export function AppShell({
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
   async function markAllRead() {
-    const token = localStorage.getItem("applyos_token") || "";
+    const token = localStorage.getItem("intocareer_token") || "";
     await apiFetch("/api/notifications/read-all", { method: "POST" }, token);
     setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
   }
 
   function handleLogout() {
-    localStorage.removeItem("applyos_token");
+    localStorage.removeItem("intocareer_token");
     router.push("/");
   }
 
@@ -85,7 +85,7 @@ export function AppShell({
           {!collapsed && (
             <span className="font-semibold tracking-tight text-slate-100 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-indigo-500" />
-              ApplyOS
+              IntoCareer
             </span>
           )}
           <button

@@ -15,7 +15,7 @@ def _auth_headers(email: str):
 
 
 def test_assisted_application_preparation():
-    h1 = _auth_headers("prep1@applyos.dev")
+    h1 = _auth_headers("prep1@intocareer.dev")
     client.post("/api/profile/skills", json={"skill_name": "python", "category": "language"}, headers=h1)
     job = client.post(
         "/api/jobs",

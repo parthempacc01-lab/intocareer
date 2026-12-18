@@ -17,8 +17,8 @@ def _auth_headers(email: str):
 
 
 def test_cross_user_data_isolation():
-    h1 = _auth_headers("user1@applyos.dev")
-    h2 = _auth_headers("user2@applyos.dev")
+    h1 = _auth_headers("user1@intocareer.dev")
+    h2 = _auth_headers("user2@intocareer.dev")
 
     job = client.post(
         "/api/jobs",

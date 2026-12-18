@@ -8,13 +8,13 @@ export default function AuthPage() {
   const router = useRouter();
   const [isSignup, setIsSignup] = useState(false);
   const [fullName, setFullName] = useState("Alex Chen");
-  const [email, setEmail] = useState("student@applyos.dev");
+  const [email, setEmail] = useState("student@intocareer.dev");
   const [password, setPassword] = useState("password123");
   const [authError, setAuthError] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem("applyos_token");
+    const saved = localStorage.getItem("intocareer_token");
     if (saved) {
       router.push("/overview");
     }
@@ -31,7 +31,7 @@ export default function AuthPage() {
         method: "POST",
         body: JSON.stringify(body),
       });
-      localStorage.setItem("applyos_token", res.access_token);
+      localStorage.setItem("intocareer_token", res.access_token);
       router.push("/overview");
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : "Authentication failed");
@@ -48,7 +48,7 @@ export default function AuthPage() {
       >
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />
-          <h1 className="text-2xl font-bold tracking-tight">ApplyOS</h1>
+          <h1 className="text-2xl font-bold tracking-tight">IntoCareer</h1>
         </div>
         <p className="text-sm text-slate-400">
           Intelligent Job & Internship Management Platform

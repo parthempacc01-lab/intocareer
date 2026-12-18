@@ -12,7 +12,7 @@ export default function OverviewPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem("applyos_token") || "";
+    const token = localStorage.getItem("intocareer_token") || "";
     Promise.all([
       apiFetch<AnalyticsDashboard>("/api/analytics/dashboard?days=90", {}, token),
       apiFetch<PaginatedJobs>("/api/jobs?sort_by=newest&page_size=20", {}, token),

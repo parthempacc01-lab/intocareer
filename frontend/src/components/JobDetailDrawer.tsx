@@ -20,7 +20,7 @@ export function JobDetailDrawer({
 
   useEffect(() => {
     if (!job) return;
-    const token = localStorage.getItem("applyos_token") || "";
+    const token = localStorage.getItem("intocareer_token") || "";
     apiFetch<ApplicationEvent[]>(`/api/jobs/${job.id}/events`, {}, token)
       .then(setEvents)
       .catch(() => setEvents([]));

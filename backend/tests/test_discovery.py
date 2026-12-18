@@ -15,7 +15,7 @@ def _auth_headers(email: str):
 
 
 def test_job_posting_intelligence_and_import():
-    h1 = _auth_headers("d1@applyos.dev")
+    h1 = _auth_headers("d1@intocareer.dev")
 
     post_res = client.post(
         "/api/discover/postings",
