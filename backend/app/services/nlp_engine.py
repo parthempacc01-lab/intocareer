@@ -44,6 +44,14 @@ def extract_text_from_pdf(file_bytes: bytes) -> str:
     return "\n".join(pages).strip()
 
 
+def extract_text_from_docx(file_bytes: bytes) -> str:
+    from docx import Document
+
+    doc = Document(io.BytesIO(file_bytes))
+    paragraphs = [p.text for p in doc.paragraphs if p.text.strip()]
+    return "\n".join(paragraphs).strip()
+
+
 def extract_skills(text: str) -> List[str]:
     lowered = text.lower()
     found = []

@@ -11,6 +11,47 @@ from app.schemas import ApplicationEventOut, JobCreate, JobOut, JobUpdate, Pagin
 router = APIRouter(prefix="/api/jobs", tags=["jobs"])
 
 
+@router.get("/export/csv")
+def export_jobs_csv(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    import csv
+    import io
+    from fastapi.responses import StreamingResponse
+
+    jobs = (
+        db.query(JobApplication)
+        .filter(JobApplication.user_id == current_user.id)
+        .order_by(JobApplication.created_at.desc())
+        .all()
+    )
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow([
+        "ID", "Company", "Role", "Status", "Location", "Employment Type",
+        "Salary Range", "Job URL", "Applied Date", "Deadline",
+        "Follow-up Date", "Interview Date", "Recruiter Name", "Recruiter Email",
+        "Rejection Reason", "Notes",
+    ])
+    for j in jobs:
+        writer.writerow([
+            j.id, j.company, j.role, j.status, j.location, j.employment_type,
+            j.salary_range, j.job_url,
+            j.applied_date.isoformat() if j.applied_date else "",
+            j.deadline.isoformat() if j.deadline else "",
+            j.follow_up_date.isoformat() if j.follow_up_date else "",
+            j.interview_date.isoformat() if j.interview_date else "",
+            j.recruiter_name, j.recruiter_email, j.rejection_reason, j.notes,
+        ])
+    buf.seek(0)
+    return StreamingResponse(
+        iter([buf.getvalue()]),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="applications.csv"'},
+    )
+
+
 @router.post("/check-duplicate")
 def check_duplicate_job(
     company: str = Query(...),

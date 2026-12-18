@@ -107,6 +107,10 @@ class CareerProfileUpdate(BaseModel):
     summary: Optional[str] = None
     location: Optional[str] = None
     years_of_experience: Optional[float] = None
+    graduation_year: Optional[int] = Field(None, ge=1900, le=2100)
+    degree: Optional[str] = None
+    cgpa: Optional[float] = Field(None, ge=0, le=10)
+    active_backlogs: Optional[int] = Field(None, ge=0)
     certifications: Optional[List[str]] = None
     achievements: Optional[List[str]] = None
     confirm_fields: List[str] = Field(default_factory=list)
@@ -130,6 +134,10 @@ class CareerProfileOut(BaseModel):
     summary: Optional[str]
     location: Optional[str]
     years_of_experience: float
+    graduation_year: Optional[int]
+    degree: Optional[str]
+    cgpa: Optional[float]
+    active_backlogs: int
     certifications: List[str]
     achievements: List[str]
     confidence_scores: Dict[str, float]
@@ -164,6 +172,9 @@ class JobCreate(BaseModel):
     applied_date: Optional[datetime] = None
     deadline: Optional[datetime] = None
     interview_date: Optional[datetime] = None
+    follow_up_date: Optional[datetime] = None
+    rejection_reason: str = ""
+    interview_rounds: List[str] = Field(default_factory=list)
     recruiter_name: str = ""
     recruiter_email: str = ""
     next_action: str = ""
@@ -183,6 +194,9 @@ class JobUpdate(BaseModel):
     applied_date: Optional[datetime] = None
     deadline: Optional[datetime] = None
     interview_date: Optional[datetime] = None
+    follow_up_date: Optional[datetime] = None
+    rejection_reason: Optional[str] = None
+    interview_rounds: Optional[List[str]] = None
     recruiter_name: Optional[str] = None
     recruiter_email: Optional[str] = None
     next_action: Optional[str] = None
@@ -204,6 +218,9 @@ class JobOut(BaseModel):
     applied_date: Optional[datetime] = None
     deadline: Optional[datetime]
     interview_date: Optional[datetime]
+    follow_up_date: Optional[datetime]
+    rejection_reason: Optional[str] = ""
+    interview_rounds: List[str] = Field(default_factory=list)
     recruiter_name: Optional[str] = ""
     recruiter_email: Optional[str] = ""
     next_action: Optional[str] = ""

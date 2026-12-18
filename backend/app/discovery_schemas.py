@@ -14,6 +14,7 @@ class JobPostingCreate(BaseModel):
     application_url: Optional[str] = None
     source_name: str = "manual"
     posted_at: Optional[str] = None
+    deadline: Optional[datetime] = None
 
 
 class JobPostingOut(BaseModel):
@@ -33,6 +34,7 @@ class JobPostingOut(BaseModel):
     application_url: Optional[str]
     source_name: str
     posted_at: Optional[str]
+    deadline: Optional[datetime]
     retrieved_at: datetime
     is_saved: bool
 

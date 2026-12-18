@@ -9,12 +9,12 @@ from app.auth import get_current_user
 from app.database import get_db
 from app.models import Resume, User
 from app.schemas import ResumeOut
-from app.services.nlp_engine import extract_skills, extract_text_from_pdf
+from app.services.nlp_engine import extract_skills, extract_text_from_docx, extract_text_from_pdf
 
 router = APIRouter(prefix="/api/resumes", tags=["resumes"])
 
 MAX_RESUME_BYTES = 5 * 1024 * 1024  # 5 MB
-ALLOWED_EXTENSIONS = {".pdf", ".txt", ".md"}
+ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md"}
 STORAGE_ROOT = Path(os.getenv("RESUME_STORAGE_DIR", "storage/resumes"))
 
 
@@ -34,6 +34,7 @@ def list_resumes(
 @router.post("/upload", response_model=ResumeOut, status_code=status.HTTP_201_CREATED)
 async def upload_resume(
     title: str = Form(...),
+    version_label: str = Form(""),
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -41,7 +42,7 @@ async def upload_resume(
     raw_name = Path(file.filename or "resume.pdf").name
     ext = Path(raw_name).suffix.lower()
     if ext not in ALLOWED_EXTENSIONS:
-        raise HTTPException(status_code=400, detail="Only PDF, TXT, or MD resumes are supported")
+        raise HTTPException(status_code=400, detail="Only PDF, DOCX, TXT, or MD resumes are supported")
 
     content = await file.read()
     if len(content) == 0:
@@ -51,8 +52,13 @@ async def upload_resume(
 
     if ext == ".pdf":
         raw_text = extract_text_from_pdf(content)
+    elif ext == ".docx":
+        raw_text = extract_text_from_docx(content)
     else:
         raw_text = content.decode("utf-8", errors="ignore").strip()
+
+    if version_label.strip():
+        title = f"{title.strip()} ({version_label.strip()})"
 
     if not raw_text:
         raise HTTPException(status_code=400, detail="Could not extract text from uploaded file")
