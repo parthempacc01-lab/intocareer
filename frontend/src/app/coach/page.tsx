@@ -37,7 +37,7 @@ export default function CoachPage() {
   };
 
   return (
-    <AppShell>
+    <AppShell title="AI Career Coach" description="Context-aware guidance based on your profile, goals, and applications">
       <div className="max-w-4xl mx-auto space-y-6">
         <div>
           <h1 className="text-2xl font-semibold text-zinc-100">AI Career Coach</h1>

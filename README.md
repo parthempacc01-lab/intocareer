@@ -77,6 +77,13 @@ SECRET_KEY=replace-with-a-long-random-secret
 CORS_ORIGINS=["http://localhost:3000"]
 ```
 
+Copy the included templates before customizing values:
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+Copy-Item frontend/.env.example frontend/.env.local
+```
+
 For the frontend, set `NEXT_PUBLIC_API_URL` when the API is not running at `http://localhost:8000`.
 
 ## Docker

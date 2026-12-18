@@ -32,7 +32,7 @@ export default function IntelligencePage() {
   }, []);
 
   return (
-    <AppShell>
+    <AppShell title="Opportunity Intelligence" description="Explainable profile-to-opportunity alignment and skill-gap analysis">
       <div className="max-w-5xl mx-auto space-y-6">
         <div>
           <h1 className="text-2xl font-semibold text-zinc-100">Opportunity Intelligence</h1>

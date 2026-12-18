@@ -123,7 +123,7 @@ export default function CareerProfilePage() {
   };
 
   return (
-    <AppShell>
+    <AppShell title="Career Profile" description="Your structured professional profile and resume insights">
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>

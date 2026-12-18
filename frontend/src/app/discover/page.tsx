@@ -62,7 +62,7 @@ export default function DiscoverPage() {
   };
 
   return (
-    <AppShell>
+    <AppShell title="Job Discovery" description="Analyze job descriptions and add opportunities to your tracker">
       <div className="max-w-5xl mx-auto space-y-6">
         <div>
           <h1 className="text-2xl font-semibold text-zinc-100">Job Discovery &amp; Intelligence</h1>

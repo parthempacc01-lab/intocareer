@@ -76,7 +76,7 @@ export default function CareerGoalsPage() {
   };
 
   return (
-    <AppShell>
+    <AppShell title="Career Goals" description="Define target roles and compare them with your current profile">
       <div className="max-w-5xl mx-auto space-y-6">
         <div>
           <h1 className="text-2xl font-semibold text-zinc-100">Career Goals &amp; Target Roles</h1>

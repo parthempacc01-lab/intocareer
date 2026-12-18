@@ -1,4 +1,10 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const TOKEN_KEY = "intocareer_token";
+
+function getAccessToken(): string | undefined {
+  if (typeof window === "undefined") return undefined;
+  return window.localStorage.getItem(TOKEN_KEY) || undefined;
+}
 
 export async function apiFetch<T>(
   path: string,
@@ -26,3 +32,10 @@ export async function apiFetch<T>(
   if (res.status === 204) return undefined as T;
   return res.json();
 }
+
+/** Browser API client for authenticated IntoCareer pages. */
+export const api = {
+  request<T>(path: string, options: RequestInit = {}): Promise<T> {
+    return apiFetch<T>(path, options, getAccessToken());
+  },
+};
