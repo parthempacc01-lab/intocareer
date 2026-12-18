@@ -1,0 +1,67 @@
+from typing import List
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+
+from app.auth import get_current_user
+from app.database import get_db
+from app.models import JobApplication, MatchAnalysis, Resume, User
+from app.schemas import MatchOut, MatchRequest
+from app.services.nlp_engine import analyze_match
+
+router = APIRouter(prefix="/api/match", tags=["matching"])
+
+
+@router.get("", response_model=List[MatchOut])
+def list_matches(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return (
+        db.query(MatchAnalysis)
+        .filter(MatchAnalysis.user_id == current_user.id)
+        .order_by(MatchAnalysis.created_at.desc())
+        .all()
+    )
+
+
+@router.post("", response_model=MatchOut, status_code=status.HTTP_201_CREATED)
+def run_match(
+    payload: MatchRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    resume = (
+        db.query(Resume)
+        .filter(Resume.id == payload.resume_id, Resume.user_id == current_user.id)
+        .first()
+    )
+    if not resume:
+        raise HTTPException(status_code=404, detail="Resume not found")
+
+    jd_text = payload.job_description or ""
+    if payload.job_id is not None:
+        job = (
+            db.query(JobApplication)
+            .filter(JobApplication.id == payload.job_id, JobApplication.user_id == current_user.id)
+            .first()
+        )
+        if not job:
+            raise HTTPException(status_code=404, detail="Job application not found")
+        if not jd_text:
+            jd_text = f"{job.role} at {job.company}\n{job.description}"
+
+    if not jd_text.strip():
+        raise HTTPException(status_code=400, detail="Provide job_description or a job_id with description")
+
+    result = analyze_match(resume.raw_text, jd_text)
+    record = MatchAnalysis(
+        user_id=current_user.id,
+        resume_id=resume.id,
+        job_id=payload.job_id,
+        job_description=jd_text,
+        **result,
+    )
+    db.add(record)
+    db.commit()
+    db.refresh(record)
+    return record

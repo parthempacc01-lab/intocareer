@@ -1,0 +1,18 @@
+# Python
+backend/.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# JavaScript / Next.js
+frontend/node_modules/
+frontend/.next/
+
+# Local application data
+backend/*.db
+backend/storage/
+
+# Environment files
+.env
+.env.*
+!.env.example
